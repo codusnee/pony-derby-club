@@ -1,0 +1,18 @@
+{
+  "name": "pony-derby-club",
+  "version": "2.0.0",
+  "description": "포니더비클럽 · 친구들과 코인을 걸고 달리는 경마 게임",
+  "scripts": {
+    "start": "node server/server.mjs",
+    "build": "node build.mjs",
+    "test": "node tools/test-club.mjs && node tools/test-balance.mjs"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=18"
+  },
+  "devDependencies": {
+    "three": "^0.170.0",
+    "esbuild": "^0.24.0"
+  }
+}

@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>포니더비클럽</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#2d2a3a;--coral:#ff6f7d;--coral2:#ff8e6e;--mint:#3cc8a6;--sky:#5aa9ff;--sun:#ffc94a;--glass:rgba(255,255,255,.82);--line:rgba(45,42,58,.08)}
+html,body{margin:0;height:100%;background:#1d2535;overflow:hidden;font-family:"Pretendard","SUIT","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;-webkit-user-select:none;user-select:none;touch-action:manipulation;-webkit-font-smoothing:antialiased}
+#wrap{position:fixed;inset:0;display:grid;place-items:center}
+#game{position:relative;width:min(100vw,177.78vh);height:min(100vh,56.25vw);overflow:hidden;container-type:size;background:#bcd9ec;color:var(--ink);border-radius:min(1.4vw,16px);box-shadow:0 30px 90px #0008}
+#view{position:absolute;inset:0;width:100%;height:100%;display:block}
+.screen{position:absolute;inset:0;display:none}
+.screen.on{display:block;animation:fade .35s ease}
+@keyframes fade{from{opacity:0;transform:translateY(1cqh)}to{opacity:1;transform:none}}
+.panel{inset:6% 8%;background:var(--glass);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);border:1px solid rgba(255,255,255,.7);border-radius:2.4cqw;box-shadow:0 2cqw 5cqw rgba(30,40,70,.25);padding:2.4cqw 3.2cqw;overflow:auto}
+h2{margin:0 0 1.4cqw;font-size:2.6cqw;font-weight:900;letter-spacing:-.03em}
+h3{margin:1.2cqw 0 .7cqw;font-size:1.6cqw;font-weight:800;color:#6d6880;letter-spacing:-.01em}
+p{margin:.5cqw 0}
+.small{font-size:1.3cqw;color:#7a7590;line-height:1.5}
+button{font:inherit;font-weight:800;font-size:1.7cqw;letter-spacing:-.02em;border:0;border-radius:99cqw;padding:.9cqw 2.2cqw;cursor:pointer;color:var(--ink);background:#fff;box-shadow:0 .35cqw 0 rgba(45,42,58,.12),0 .8cqw 1.6cqw rgba(45,42,58,.1);transition:transform .15s cubic-bezier(.3,1.6,.6,1),box-shadow .15s,filter .15s}
+button:hover:enabled{transform:translateY(-.2cqw);filter:brightness(1.04)}
+button:active:enabled{transform:translateY(.25cqw) scale(.98);box-shadow:0 .1cqw 0 rgba(45,42,58,.15)}
+button:disabled{opacity:.4;cursor:default}
+button.dark,button.primary{color:#fff;background:linear-gradient(135deg,var(--coral2),var(--coral));box-shadow:0 .4cqw 0 #d94a5d,0 1cqw 2cqw rgba(255,111,125,.35)}
+button.gold{color:#5a3b00;background:linear-gradient(135deg,#ffe07a,var(--sun));box-shadow:0 .4cqw 0 #d9a21e,0 1cqw 2cqw rgba(255,201,74,.35)}
+button.sel,button[aria-pressed=true]{color:#fff;background:linear-gradient(135deg,#6fb8ff,var(--sky));box-shadow:0 .35cqw 0 #3d82d6,0 .8cqw 1.6cqw rgba(90,169,255,.3)}
+.row{display:flex;gap:1cqw;flex-wrap:wrap;align-items:center}
+/* 타이틀 */
+#title{background:radial-gradient(ellipse at 18% 50%,rgba(255,250,240,.55),transparent 55%)}
+#title .box{position:absolute;left:4.5%;top:7%;width:40%;display:flex;flex-direction:column;gap:2.2cqw}
+#logo{width:31cqw;filter:drop-shadow(0 .8cqw 1.2cqw rgba(80,40,80,.25));animation:bob 3.2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-.6cqw) rotate(-1deg)}}
+#title .menu{display:flex;flex-direction:column;gap:1.2cqw;width:30cqw}
+.mode{display:flex;align-items:center;gap:1.4cqw;width:100%;text-align:left;padding:1.1cqw 1.4cqw;border-radius:2cqw;background:rgba(255,255,255,.88);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.mode .ic{flex:none;width:4.6cqw;height:4.6cqw;border-radius:1.4cqw;display:grid;place-items:center;color:#fff}
+.mode .ic svg{width:2.6cqw;height:2.6cqw}
+.mode b{display:block;font-size:2.05cqw;font-weight:900}
+.mode small{display:block;font-size:1.2cqw;font-weight:600;color:#8a849c;margin-top:.15cqw}
+.mode:nth-child(1) .ic{background:linear-gradient(135deg,var(--coral2),var(--coral))}
+.mode:nth-child(2) .ic{background:linear-gradient(135deg,#ffd76a,#ffab3d)}
+.mode:nth-child(3) .ic{background:linear-gradient(135deg,#6fd6b8,var(--mint))}
+.mode:nth-child(1){background:linear-gradient(135deg,#fff,#fff3f1)}
+/* 공통 상단 */
+#topbar{position:absolute;top:2.4%;right:1.8%;display:flex;gap:.7cqw;z-index:5}
+#topbar button,.chip,#back{font-size:1.3cqw;padding:.55cqw 1.2cqw;background:rgba(25,28,40,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#fff;border:1px solid rgba(255,255,255,.18);box-shadow:none;border-radius:99cqw;font-weight:800}
+.chip{display:flex;align-items:center;gap:.5cqw}
+.chip i{width:1.5cqw;height:1.5cqw;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff3b0,#ffc531 45%,#e89a10);box-shadow:inset 0 0 0 .12cqw #fff8}
+#back{position:absolute;left:1.8%;top:2.4%;z-index:5;display:none}
+/* 기수·거리 */
+.jockeys{display:flex;gap:1.6cqw;justify-content:center;margin:.6cqw 0 1.4cqw}
+.jockey{width:21cqw;padding:1cqw 1cqw 1.2cqw;border-radius:2cqw;display:flex;flex-direction:column;align-items:center;gap:.3cqw;background:#fff}
+.jockey img{height:14cqw;transition:transform .25s}
+.jockey[aria-pressed=true] img{transform:scale(1.06) translateY(-.3cqw)}
+.dists{display:flex;gap:1cqw;justify-content:center}
+.dists button{display:flex;flex-direction:column;align-items:center;min-width:15cqw;border-radius:1.6cqw;padding:.8cqw 1.4cqw}
+.dists small{font-size:1.1cqw;font-weight:600;opacity:.75;margin-top:.15cqw}
+.center{text-align:center}
+.go{margin-top:1.6cqw;font-size:2.1cqw;padding:1.1cqw 4.4cqw}
+/* 출전표 */
+table{border-collapse:separate;border-spacing:0 .35cqw;width:100%;font-size:1.5cqw}
+td,th{padding:.45cqw .9cqw;text-align:left}
+th{font-size:1.15cqw;color:#9690a8;font-weight:700}
+tbody tr{cursor:pointer;background:#fff;transition:transform .15s}
+tbody tr:hover{transform:translateX(.3cqw)}
+tbody td:first-child{border-radius:1cqw 0 0 1cqw}tbody td:last-child{border-radius:0 1cqw 1cqw 0}
+tr.pick{background:linear-gradient(90deg,#fff1c7,#ffe39a)}
+.no{display:inline-grid;place-items:center;width:2.4cqw;height:2.4cqw;border-radius:50%;font-weight:900;font-size:1.2cqw;box-shadow:inset 0 0 0 .15cqw rgba(255,255,255,.7),0 .15cqw .4cqw rgba(0,0,0,.2)}
+/* 친구전 */
+#friends input,#friends select{font:inherit;font-weight:700;font-size:1.6cqw;border:0;border-radius:1.2cqw;padding:.7cqw 1.1cqw;width:16cqw;background:#fff;box-shadow:inset 0 0 0 .15cqw var(--line);color:var(--ink);outline:none}
+#friends input:focus,#friends select:focus{box-shadow:inset 0 0 0 .2cqw var(--sky)}
+#roomCode{font-size:4.6cqw;font-weight:900;letter-spacing:.25em;background:linear-gradient(135deg,var(--coral2),var(--coral));-webkit-background-clip:text;background-clip:text;color:transparent}
+#players{display:grid;grid-template-columns:repeat(4,1fr);gap:.8cqw;margin:1.2cqw 0}
+#players div{background:#fff;border-radius:1.4cqw;padding:.9cqw;font-weight:800;font-size:1.5cqw;text-align:center;box-shadow:0 .3cqw 0 var(--line)}
+#players div.ready{background:linear-gradient(135deg,#d8f7ec,#b8f0dc);color:#1d7a5f}
+#players div.empty{background:transparent;box-shadow:inset 0 0 0 .15cqw var(--line);color:#aaa5b8}
+.msg{min-height:2.2cqw;color:#e2485c;font-weight:800;font-size:1.45cqw}
+/* 경주 HUD */
+#hud{pointer-events:none}
+.glass{background:rgba(25,28,40,.5);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.14);color:#fff}
+#hud .tl{position:absolute;left:1.8%;top:2.4%;border-radius:1.6cqw;padding:.7cqw 1.5cqw;font-weight:900}
+#left{font-size:2.8cqw;letter-spacing:-.03em}#left small{font-size:1.2cqw;opacity:.75;margin-left:.4cqw}
+#place{font-size:1.6cqw;color:#ffd75e}
+#minimap{position:absolute;right:1.8%;top:9.5%;width:19cqw;height:11.4cqw;border-radius:1.6cqw;background:rgba(25,28,40,.55);border:1px solid rgba(255,255,255,.14)}
+#board{position:absolute;left:1.8%;top:15.5%;font-size:1.25cqw;border-radius:1.4cqw;padding:.6cqw .9cqw;line-height:1.6;min-width:14cqw;font-weight:700}
+#board .me{color:#ffd75e}
+#board .no{width:1.8cqw;height:1.8cqw;font-size:1cqw;margin-right:.2cqw}
+#controls{position:absolute;left:0;right:0;bottom:3%;display:flex;justify-content:center;align-items:center;gap:1.6cqw;pointer-events:auto}
+#meters{border-radius:1.6cqw;padding:.8cqw 1.4cqw;font-size:1.15cqw;font-weight:800;width:30cqw}
+.bar{position:relative;height:1.3cqw;background:rgba(255,255,255,.18);border-radius:1cqw;overflow:hidden;margin:.35cqw 0 .55cqw}
+#beatBar .green{position:absolute;right:0;top:0;bottom:0;width:28%;background:linear-gradient(90deg,#4fe0a8,#2fc98f);box-shadow:0 0 1cqw #4fe0a8}
+#beatBar .mark{position:absolute;top:-.1cqw;bottom:-.1cqw;width:.55cqw;margin-left:-.28cqw;background:#fff;border-radius:.3cqw;box-shadow:0 0 .8cqw #fff}
+#stBar i{position:absolute;inset:0;width:100%;background:linear-gradient(90deg,#ffd66b,#ff8e6e);transform-origin:left;border-radius:1cqw}
+#controls button{width:7cqw;height:7cqw;padding:0;border-radius:50%;font-size:1.3cqw;background:rgba(255,255,255,.9)}
+#controls button svg{width:2.4cqw;height:2.4cqw;display:block;margin:auto}
+#dash{width:10cqw!important;height:10cqw!important;font-size:2.2cqw!important;font-weight:900;color:#fff!important;background:radial-gradient(circle at 35% 30%,#ffa08f,var(--coral) 60%)!important;box-shadow:0 .5cqw 0 #d94a5d,0 1cqw 2.5cqw rgba(255,111,125,.5)!important}
+#dash.hot{animation:pulse .3s ease}
+@keyframes pulse{50%{transform:scale(1.08)}}
+#count{position:absolute;left:0;right:0;top:12%;text-align:center;font-size:10cqw;font-weight:900;color:#fff;text-shadow:0 .4cqw 0 var(--coral),0 1cqw 3cqw rgba(0,0,0,.25);pointer-events:none}
+#toast{position:absolute;left:50%;top:24%;transform:translateX(-50%);font-size:2.6cqw;font-weight:900;color:#fff;text-shadow:0 .25cqw 0 rgba(45,42,58,.5),0 .6cqw 1.6cqw rgba(0,0,0,.25);pointer-events:none;transition:opacity .25s;white-space:nowrap}
+#keys{position:absolute;left:50%;bottom:20.5%;transform:translateX(-50%);font-size:1.15cqw;color:#fff;border-radius:99cqw;padding:.35cqw 1.2cqw;white-space:nowrap;font-weight:700}
+#watchPick{position:absolute;left:50%;top:2.4%;transform:translateX(-50%);border-radius:99cqw;padding:.55cqw 1.4cqw;font-weight:900;font-size:1.4cqw}
+/* 결과 */
+#result{inset:8% 22%}
+#resultRows div{display:flex;gap:1cqw;align-items:center;padding:.45cqw .9cqw;border-radius:1.2cqw;font-size:1.5cqw;font-weight:700;margin-bottom:.3cqw;background:#fff}
+#resultRows div.me{background:linear-gradient(90deg,#fff1c7,#ffe39a)}
+#resultRows .pl{width:3.5cqw;font-weight:900;color:#9690a8}
+#resultRows div:nth-child(1) .pl{color:#e8a10f}
+#resultRows .tm{margin-left:auto;font-variant-numeric:tabular-nums;color:#8a849c}
+#resultHead{font-size:2.4cqw;font-weight:900;margin-bottom:1cqw;letter-spacing:-.03em}
+#card{inset:3.5% 9%;padding:1.6cqw 3cqw}#card h2{margin-bottom:.6cqw}#card .go{margin-top:.6cqw;padding:.7cqw 3cqw}#card .dists button{padding:.4cqw 1cqw}
+#card table{font-size:1.4cqw;border-spacing:0 .25cqw}#card td{padding:.1cqw .8cqw;height:3.3cqw}
+td.nm{font-weight:800;white-space:nowrap}td.nm img{height:3.1cqw;vertical-align:middle;margin:-.5cqw .8cqw -.5cqw 0}
+
+#help{position:absolute;inset:0;display:none;place-items:center;background:rgba(20,24,36,.45);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);z-index:30}
+#help.on{display:grid;animation:fade .25s ease}
+#help .sheet{width:62cqw;max-height:86cqh;overflow:auto;background:#fffdf8;border-radius:2.4cqw;padding:2.4cqw 3cqw;box-shadow:0 2cqw 5cqw rgba(0,0,0,.3)}
+#helpBody{font-size:1.45cqw;line-height:1.65;color:#4a4658}
+#helpBody .item{display:flex;gap:1.2cqw;align-items:flex-start;padding:.8cqw 0;border-bottom:1px solid var(--line)}
+#helpBody .item:last-child{border:0}
+#helpBody .k{flex:none;min-width:8.5cqw;font-weight:900;color:var(--ink);background:#f3eefc;border-radius:.9cqw;padding:.2cqw .8cqw;text-align:center}
+#helpBody b{color:var(--ink)}
+#helpBody .ex{background:#fff4d6;border-radius:1cqw;padding:.6cqw 1cqw;margin-top:.4cqw;font-weight:700;color:#6b5000}
+button.tiny{font-size:1.15cqw;padding:.35cqw 1cqw;vertical-align:middle;margin-left:.8cqw;background:#f3eefc;color:#6a52b8;box-shadow:none}
+#topbar #helpBtn{background:rgba(255,255,255,.88);color:var(--ink)}
+/* 출전표 버튼 크기 통일 */
+#card button{font-size:1.4cqw;padding:.55cqw 1.6cqw}
+#card .dists button{min-width:14cqw;padding:.45cqw 1.2cqw;border-radius:99cqw}
+#card .dists small{font-size:1cqw}
+#stakes button{min-width:8cqw}
+#card .go,#setup .go{font-size:1.7cqw;padding:.8cqw 3.6cqw;min-width:24cqw}
+button.primary:disabled{background:#e9e6ef;color:#a29db2;box-shadow:none;opacity:1}
+#loading{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(#bfe0f3,#e9f3ea);font-weight:900;font-size:2cqw;color:#5a6a8a;z-index:20}
+</style>
+</head>
+<body>
+<div id="wrap"><main id="game">
+<canvas id="view"></canvas>
+<section id="title" class="screen">
+  <div class="box">
+    <img id="logo" alt="포니더비클럽">
+    <div class="menu">
+      <button class="mode" id="goSolo"><span class="ic"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg></span><span><b>직접 경주</b><small>박자에 맞춰 질주! 1등하면 10코인</small></span></button>
+      <button class="mode" id="goPredict"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".6" fill="currentColor"/></svg></span><span><b>우승마 맞히기</b><small>출전표를 보고 코인을 걸어요</small></span></button>
+      <button class="mode" id="goFriends"><span class="ic"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="8.5" cy="8" r="3.4"/><circle cx="16.5" cy="9" r="2.8"/><path d="M2 20c0-3.6 2.9-6.2 6.5-6.2S15 16.4 15 20z"/><path d="M14.6 14.2c.6-.3 1.2-.4 1.9-.4 3 0 5.5 2.2 5.5 5.2v1h-5.4c0-2.3-.7-4.3-2-5.8z"/></svg></span><span><b>친구전</b><small>최대 8명 · 판돈은 1등이 모두</small></span></button>
+    </div>
+  </div>
+</section>
+
+<section id="setup" class="screen panel">
+  <h2>오늘의 기수와 경주 거리 <button class="tiny" data-help="race">조작법</button></h2>
+  <div class="jockeys">
+    <button class="jockey" data-look="0"><img id="imgBlue" alt="">파란 기수</button>
+    <button class="jockey" data-look="1"><img id="imgRed" alt="">빨간 기수</button>
+  </div>
+  <div class="dists" data-for="solo"></div>
+  <div class="center"><button class="primary go" id="startSolo">출발대로</button></div>
+  
+</section>
+
+<section id="card" class="screen panel">
+  <h2>출전표 · 단승 예측 <button class="tiny" data-help="card">단승이 뭐예요?</button></h2>
+  <div class="dists" data-for="card"></div>
+  <table><thead><tr><th>마번</th><th>마명</th><th>주행 습성</th><th>배당</th></tr></thead><tbody id="field"></tbody></table>
+  <div class="row" style="margin-top:1cqw;justify-content:center"><span class="small">거는 코인</span><span class="row" id="stakes"></span></div>
+  <div class="center"><button class="primary go" id="startPredict" disabled>말을 골라줘</button></div>
+  
+</section>
+
+<section id="friends" class="screen panel">
+  <h2>친구전 · 같은 코인을 걸고 직접 달리기 <button class="tiny" data-help="friends">규칙</button></h2>
+  <div id="fEntry">
+    <div class="row"><span>닉네임</span><input id="nick" maxlength="8" placeholder="8자까지"></div>
+    <h3>방 만들기</h3>
+    <div class="row">
+      <span>참가 코인</span><select id="fStake"><option value="0">0 (연습)</option><option value="10">10</option><option value="20" selected>20</option><option value="50">50</option><option value="100">100</option></select>
+      <span>거리</span><select id="fDist"><option value="1000">1,000m</option><option value="1200" selected>1,200m</option><option value="1800">1,800m</option></select>
+      <button class="primary" id="fCreate">방 만들기</button>
+    </div>
+    <h3>방 코드로 들어가기</h3>
+    <div class="row"><input id="fCode" maxlength="5" placeholder="코드 5자리" style="text-transform:uppercase"><button id="fJoin">입장</button></div>
+    <p class="small">2~8명이 같은 참가 코인을 내고, 사람 중 가장 먼저 들어온 기수가 판돈을 모두 가져가요. 빈 게이트는 AI 말이 달려요. 동착이면 나눠 가져요.</p>
+  </div>
+  <div id="fRoom" hidden>
+    <div class="row"><span>방 코드</span><span id="roomCode"></span><span class="small" id="roomInfo"></span></div>
+    <div id="players"></div>
+    <div class="row"><button class="gold" id="fReady">준비</button><button id="fLeave">나가기</button><span class="small">모두 준비하면 게이트 추첨 후 출발해요.</span></div>
+  </div>
+  <div class="msg" id="fMsg"></div>
+</section>
+
+<section id="hud" class="screen">
+  <div class="tl glass"><div id="left">0m<small>남음</small></div><div id="place"></div></div>
+  <div id="watchPick" class="glass" hidden></div>
+  <canvas id="minimap" width="400" height="240"></canvas>
+  <div id="board" class="glass"></div>
+  <div id="keys" class="glass">Space 질주 · ←/→ 진로 · C 카메라</div>
+  <div id="controls">
+    <button id="inBtn" title="안쪽"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 8 12l7 7"/></svg>안쪽</button>
+    <div id="meters" class="glass">박자<div class="bar" id="beatBar"><div class="green"></div><div class="mark"></div></div>체력<div class="bar" id="stBar"><i></i></div></div>
+    <button id="dash">질주</button>
+    <button id="outBtn" title="바깥"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>바깥</button>
+  </div>
+  <div id="toast"></div>
+  <div id="count"></div>
+</section>
+
+<section id="result" class="screen panel">
+  <div id="resultHead"></div>
+  <div id="resultRows"></div>
+  <p id="resultCoins" class="center" style="font-weight:900;font-size:2cqw"></p>
+  <div class="row" style="justify-content:center"><button class="primary" id="again">한 판 더</button><button id="home">처음으로</button></div>
+</section>
+
+<div id="topbar"><button id="helpBtn" title="도움말">? 도움말</button><span class="chip" id="coins"><i></i><span>100</span></span><button id="camBtn" hidden>카메라 · C</button><button id="mute">소리 켬</button></div>
+<button id="back">‹ 처음으로</button>
+<section id="help"><div class="sheet"><h2 id="helpTitle"></h2><div id="helpBody"></div><div class="center"><button class="primary" id="helpClose">알겠어요</button></div></div></section>
+<div id="loading">경마장으로 가는 중…</div>
+</main></div>
+<!--SCRIPT-->
+</body>
+</html>
